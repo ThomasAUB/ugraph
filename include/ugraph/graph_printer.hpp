@@ -100,7 +100,7 @@ namespace ugraph {
         return (pos == s.npos) ? s : s.substr(pos + 2);
     }
 
-    namespace {
+    namespace printer_detail {
 
         template<typename T, typename = void>
         struct user_type { using type = T; };
@@ -442,40 +442,40 @@ namespace ugraph {
                 }
             }
         }
-    }
+    } // namespace printer_detail
 
     template<typename graph_t, typename stream_t>
     void print_graph(stream_t& stream, const std::string_view& inGraphName = "", bool inShowLinkTypes = true, bool inShowVertexIds = false) {
-        using topo_t = typename printer_topology<std::decay_t<graph_t>>::type;
+        using topo_t = typename printer_detail::printer_topology<std::decay_t<graph_t>>::type;
 
-        print_header(stream, inGraphName);
-        print_node_names<graph_t>(stream, inShowVertexIds);
-        print_graph_edges<graph_t>(stream, inShowLinkTypes);
-        print_isolated_vertices<topo_t>(stream);
-        print_footer(stream, inGraphName);
+        printer_detail::print_header(stream, inGraphName);
+        printer_detail::print_node_names<graph_t>(stream, inShowVertexIds);
+        printer_detail::print_graph_edges<graph_t>(stream, inShowLinkTypes);
+        printer_detail::print_isolated_vertices<topo_t>(stream);
+        printer_detail::print_footer(stream, inGraphName);
     }
 
     template<typename graph_t, typename stream_t>
     void print_graph(const graph_t& graph, stream_t& stream, const std::string_view& inGraphName = "", bool inShowLinkTypes = true, bool inShowVertexIds = false) {
-        using topo_t = typename printer_topology<std::decay_t<graph_t>>::type;
-        const auto bindingPtrs = make_binding_ptrs(graph);
+        using topo_t = typename printer_detail::printer_topology<std::decay_t<graph_t>>::type;
+        const auto bindingPtrs = printer_detail::make_binding_ptrs(graph);
 
-        print_header(stream, inGraphName);
-        print_node_names<graph_t>(stream, inShowVertexIds);
-        print_binding_nodes<graph_t>(stream, bindingPtrs);
-        print_graph_edges<graph_t>(stream, inShowLinkTypes);
-        print_binding_edges<graph_t>(stream, bindingPtrs, inShowLinkTypes);
-        print_isolated_vertices<topo_t>(stream);
-        print_footer(stream, inGraphName);
+        printer_detail::print_header(stream, inGraphName);
+        printer_detail::print_node_names<graph_t>(stream, inShowVertexIds);
+        printer_detail::print_binding_nodes<graph_t>(stream, bindingPtrs);
+        printer_detail::print_graph_edges<graph_t>(stream, inShowLinkTypes);
+        printer_detail::print_binding_edges<graph_t>(stream, bindingPtrs, inShowLinkTypes);
+        printer_detail::print_isolated_vertices<topo_t>(stream);
+        printer_detail::print_footer(stream, inGraphName);
     }
 
     template<typename graph_t, typename stream_t>
     void print_pipeline(stream_t& stream, const std::string_view& inGraphName = "", bool inShowVertexIds = true) {
-        using topo_t = typename printer_topology<std::decay_t<graph_t>>::type;
+        using topo_t = typename printer_detail::printer_topology<std::decay_t<graph_t>>::type;
         constexpr auto ids = topo_t::ids();
 
-        print_header(stream, inGraphName);
-        print_node_names<graph_t>(stream, inShowVertexIds);
+        printer_detail::print_header(stream, inGraphName);
+        printer_detail::print_node_names<graph_t>(stream, inShowVertexIds);
 
         for (std::size_t i = 0; i < ids.size(); ++i) {
             stream << ids[i];
@@ -485,7 +485,7 @@ namespace ugraph {
         }
         stream << "\n";
 
-        print_footer(stream, inGraphName);
+        printer_detail::print_footer(stream, inGraphName);
     }
 
 } // namespace ugraph
